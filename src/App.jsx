@@ -873,7 +873,7 @@ LOG_LEVEL=INFO`}</pre>
               <div className="swaggerBox">
                 <div className="swaggerHead">
                   <div className="swaggerTitleRow">
-                    <span className="methodBadge">TRY IT OUT</span>
+                    <span className="swaggerTag">TRY IT OUT</span>
                     <strong>Interactive API Explorer (Live Endpoint Test)</strong>
                   </div>
                   <button

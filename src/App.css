@@ -29,7 +29,12 @@ html, body {
   -ms-overflow-style: none !important;
 }
 
-html::-webkit-scrollbar, body::-webkit-scrollbar {
+*, *::before, *::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
@@ -776,13 +781,29 @@ a {
 }
 
 .methodBadge {
-  background: #078cff;
-  color: #ffffff;
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
   font-size: 10px;
   font-weight: 800;
-  padding: 4px 8px;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.7px;
+  cursor: default;
+  user-select: none;
+}
+
+.swaggerTag {
+  background: rgba(56, 189, 248, 0.08);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.9px;
+  cursor: default;
+  user-select: none;
 }
 
 .endpointUrl {
