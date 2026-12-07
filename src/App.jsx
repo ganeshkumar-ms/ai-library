@@ -149,12 +149,33 @@ const AGENTS = [
   },
 ]
 
+function parseRouteFromUrl() {
+  if (typeof window === 'undefined') return { view: 'library', agentId: null }
+  const hash = (window.location.hash || '').replace(/^#\/?/, '')
+  if (hash) {
+    const [routeView, routeAgentId] = hash.split('/')
+    if ((routeView === 'workspace' || routeView === 'guide') && routeAgentId) {
+      const found = AGENTS.find(a => a.id === routeAgentId)
+      if (found) return { view: routeView, agent: found }
+    }
+  }
+  const params = new URLSearchParams(window.location.search || '')
+  const qAgent = params.get('agent')
+  const qView = params.get('view') || 'workspace'
+  if (qAgent) {
+    const found = AGENTS.find(a => a.id === qAgent)
+    if (found) return { view: qView === 'guide' ? 'guide' : 'workspace', agent: found }
+  }
+  return { view: 'library', agent: null }
+}
+
 export default function App() {
-  const [view, setView] = useState('library') // 'library' | 'guide' | 'workspace'
+  const initialRoute = parseRouteFromUrl()
+  const [view, setView] = useState(initialRoute.view) // 'library' | 'guide' | 'workspace'
   const [activeCategory, setActiveCategory] = useState('All')
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [activeWorkspaceAgent, setActiveWorkspaceAgent] = useState(AGENTS[0])
-  const [guideAgent, setGuideAgent] = useState(AGENTS[0])
+  const [activeWorkspaceAgent, setActiveWorkspaceAgent] = useState(initialRoute.agent || AGENTS[0])
+  const [guideAgent, setGuideAgent] = useState(initialRoute.agent || AGENTS[0])
   const [guideTab, setGuideTab] = useState('package') // 'package' | 'api'
   const [copiedKey, setCopiedKey] = useState('')
   const [apiBodyDraft, setApiBodyDraft] = useState('')
@@ -171,6 +192,33 @@ export default function App() {
   // Safe current index if category changed
   const safeIndex = currentIndex >= filteredAgents.length ? 0 : currentIndex
   const currentAgent = filteredAgents[safeIndex] || filteredAgents[0] || AGENTS[0]
+
+  // Sync route state to URL hash so browser refresh stays in the current agent workspace/guide
+  useEffect(() => {
+    const targetHash =
+      view === 'workspace' && activeWorkspaceAgent
+        ? `#/workspace/${activeWorkspaceAgent.id}`
+        : view === 'guide' && guideAgent
+        ? `#/guide/${guideAgent.id}`
+        : '#/'
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash)
+    }
+  }, [view, activeWorkspaceAgent, guideAgent])
+
+  // Support browser Back/Forward navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseRouteFromUrl()
+      setView(next.view)
+      if (next.agent) {
+        if (next.view === 'workspace') setActiveWorkspaceAgent(next.agent)
+        if (next.view === 'guide') setGuideAgent(next.agent)
+      }
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
   // Auto-rotation timer
   useEffect(() => {
